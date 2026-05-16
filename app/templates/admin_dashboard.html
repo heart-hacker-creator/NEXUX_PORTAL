@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto w-full">
+    <div class="mb-8 flex justify-between items-end">
+        <div>
+            <h1 class="heading-orbitron text-3xl font-bold text-neonPurple mb-2">ADMIN_COMMAND_CENTER</h1>
+            <p class="opacity-70">Monitor student performance and manage questions.</p>
+        </div>
+        <div class="hidden md:block">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-neonPurple/20 text-neonPurple border border-neonPurple/50">
+                <i class="fas fa-shield-alt mr-2"></i> SYSTEM_ADMIN
+            </span>
+        </div>
+    </div>
+
+    <!-- Manage Questions Section -->
+    <div class="glass-panel p-6 rounded-xl mb-10">
+        <h2 class="heading-orbitron text-xl font-bold mb-4 border-b border-gray-600 pb-2">QUESTION_DATABASE</h2>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {% for subject in subjects %}
+            <a href="{{ url_for('admin_questions', subject_id=subject.id) }}" class="btn-neon py-3 px-2 rounded-lg text-center text-sm">
+                {{ subject.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Student Records Section -->
+    <h2 class="heading-orbitron text-xl font-bold mb-4">STUDENT_RECORDS</h2>
+    <div class="glass-panel overflow-hidden rounded-xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-black/20 dark:bg-black/40 border-b border-gray-300 dark:border-gray-700">
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm">Student</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm">Status</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm">Subject</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm">Attempt Date</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm text-center">Score</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm text-center">R / F / N</th>
+                        <th class="p-4 font-bold uppercase tracking-wider text-sm text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300 dark:divide-gray-700">
+                    {% for student in users %}
+                        {% if student.attempts %}
+                            {% for attempt in student.attempts %}
+                            <tr class="hover:bg-white/10 dark:hover:bg-black/20 transition-colors">
+                                <td class="p-4">
+                                    <div class="font-bold">{{ student.name }}</div>
+                                    <div class="text-xs opacity-70">{{ student.email }}</div>
+                                </td>
+                                <td class="p-4">
+                                    {% if student.status == 'suspended' %}
+                                        <span class="px-2 py-1 bg-red-500/20 text-red-500 text-xs font-bold rounded">SUSPENDED</span>
+                                    {% else %}
+                                        <span class="px-2 py-1 bg-green-500/20 text-green-500 text-xs font-bold rounded">ACTIVE</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 font-medium text-neonBlue">
+                                    {{ attempt.subject.name }}
+                                </td>
+                                <td class="p-4 font-mono text-sm opacity-80">
+                                    {{ attempt.date_attempted.strftime('%Y-%m-%d %H:%M') }}
+                                </td>
+                                <td class="p-4 text-center">
+                                    <span class="font-bold text-lg">{{ attempt.score|int }}</span>
+                                    <span class="text-xs opacity-50">/ {{ attempt.total_questions }}</span>
+                                </td>
+                                <td class="p-4 text-center text-sm font-mono">
+                                    <span class="text-emerald-500">{{ attempt.right_questions }}</span> / 
+                                    <span class="text-red-500">{{ attempt.false_questions }}</span> / 
+                                    <span class="text-gray-500">{{ attempt.not_attempted }}</span>
+                                </td>
+                                <td class="p-4 text-right">
+                                    <div class="flex justify-end space-x-2">
+                                        <form action="{{ url_for('toggle_user_status', user_id=student.id) }}" method="POST" class="inline">
+                                            <button type="submit" class="px-3 py-1 rounded border {% if student.status == 'suspended' %}border-green-500 text-green-500 hover:bg-green-500/20{% else %}border-yellow-500 text-yellow-500 hover:bg-yellow-500/20{% endif %} text-xs font-bold transition-colors">
+                                                {% if student.status == 'suspended' %}UNBAN{% else %}BAN{% endif %}
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('delete_user', user_id=student.id) }}" method="POST" class="inline">
+                                            <button type="submit" class="px-3 py-1 rounded border border-red-500 text-red-500 hover:bg-red-500/20 text-xs font-bold transition-colors">
+                                                DELETE
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr class="hover:bg-white/10 dark:hover:bg-black/20 transition-colors">
+                                <td class="p-4">
+                                    <div class="font-bold">{{ student.name }}</div>
+                                    <div class="text-xs opacity-70">{{ student.email }}</div>
+                                </td>
+                                <td class="p-4">
+                                    {% if student.status == 'suspended' %}
+                                        <span class="px-2 py-1 bg-red-500/20 text-red-500 text-xs font-bold rounded">SUSPENDED</span>
+                                    {% else %}
+                                        <span class="px-2 py-1 bg-green-500/20 text-green-500 text-xs font-bold rounded">ACTIVE</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-sm opacity-50 italic" colspan="4">
+                                    No exam attempts recorded.
+                                </td>
+                                <td class="p-4 text-right">
+                                    <div class="flex justify-end space-x-2">
+                                        <form action="{{ url_for('toggle_user_status', user_id=student.id) }}" method="POST" class="inline">
+                                            <button type="submit" class="px-3 py-1 rounded border {% if student.status == 'suspended' %}border-green-500 text-green-500 hover:bg-green-500/20{% else %}border-yellow-500 text-yellow-500 hover:bg-yellow-500/20{% endif %} text-xs font-bold transition-colors">
+                                                {% if student.status == 'suspended' %}UNBAN{% else %}BAN{% endif %}
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('delete_user', user_id=student.id) }}" method="POST" class="inline">
+                                            <button type="submit" class="px-3 py-1 rounded border border-red-500 text-red-500 hover:bg-red-500/20 text-xs font-bold transition-colors">
+                                                DELETE
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if not users %}
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-sm opacity-50 italic">
+                            No student records found in the database.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex-grow flex items-center justify-center">
+    <div class="glass-panel w-full max-w-md p-8 rounded-2xl relative overflow-hidden">
+        <!-- Decorative Glow -->
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-neonBlue opacity-20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-neonPurple opacity-20 rounded-full blur-3xl"></div>
+
+        <h2 class="heading-orbitron text-3xl font-bold mb-6 text-center">
+            {% if is_login %}SYSTEM_LOGIN{% else %}INITIALIZE_USER{% endif %}
+        </h2>
+
+        <form method="POST" action="{% if is_login %}{{ url_for('login') }}{% else %}{{ url_for('signup') }}{% endif %}" class="space-y-6 relative z-10">
+            {% if not is_login %}
+            <div>
+                <label class="block text-sm font-medium mb-1">Full Name</label>
+                <input type="text" name="name" required class="glow-input w-full px-4 py-3 rounded-lg focus:outline-none transition-colors" placeholder="Enter your name">
+            </div>
+            {% endif %}
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">Email Address</label>
+                <input type="email" name="email" required class="glow-input w-full px-4 py-3 rounded-lg focus:outline-none transition-colors" placeholder="user@portal.com">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Password</label>
+                <input type="password" name="password" required class="glow-input w-full px-4 py-3 rounded-lg focus:outline-none transition-colors" placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn-neon w-full py-3 rounded-lg text-lg mt-4">
+                {% if is_login %}ACCESS_PORTAL{% else %}CREATE_RECORD{% endif %}
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-sm relative z-10">
+            {% if is_login %}
+                Don't have an account? <a href="{{ url_for('signup') }}" class="text-neonBlue hover:text-neonPurple transition-colors font-bold">Sign up here</a>
+            {% else %}
+                Already registered? <a href="{{ url_for('login') }}" class="text-neonBlue hover:text-neonPurple transition-colors font-bold">Log in here</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

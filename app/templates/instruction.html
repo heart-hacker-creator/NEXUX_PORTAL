@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex-grow flex items-center justify-center">
+    <div class="glass-panel w-full max-w-2xl p-8 rounded-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-neonPurple opacity-10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
+        
+        <div class="text-center mb-8 relative z-10">
+            <h1 class="heading-orbitron text-3xl font-bold mb-2 text-neonBlue">{{ subject.name|upper }}_EXAM</h1>
+            <h2 class="text-xl opacity-80">Pre-flight Instructions</h2>
+        </div>
+
+        <div class="space-y-6 relative z-10 text-lg">
+            <div class="flex items-center justify-between p-4 bg-black/10 dark:bg-black/30 rounded-lg border border-gray-200 dark:border-gray-700">
+                <span class="font-bold"><i class="fas fa-clock mr-2 text-neonPurple"></i> Exam Time:</span>
+                <span class="font-mono">1 hour and 30 minutes (90 Minutes)</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-4 bg-black/10 dark:bg-black/30 rounded-lg border border-gray-200 dark:border-gray-700">
+                <span class="font-bold"><i class="fas fa-list-ol mr-2 text-neonBlue"></i> Total Questions:</span>
+                <span class="font-mono">50 Multiple Choice Questions</span>
+            </div>
+
+            <div class="p-4 border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200 text-sm">
+                <p><i class="fas fa-exclamation-triangle mr-2"></i><strong>CRITICAL WARNING:</strong></p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li>The timer will start immediately upon clicking "Start Exam".</li>
+                    <li>Questions will appear one at a time. Click "Save & Continue" to proceed.</li>
+                    <li>If the timer reaches 00:00, your exam will auto-submit automatically.</li>
+                    <li>Do not refresh the page during the exam.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mt-10 flex justify-center relative z-10">
+            <a href="{{ url_for('exam', subject_id=subject.id) }}" class="btn-neon px-12 py-4 rounded-full text-xl flex items-center">
+                <i class="fas fa-rocket mr-3"></i> START_EXAM
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

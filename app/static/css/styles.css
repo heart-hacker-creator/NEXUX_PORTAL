@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;600&display=swap');
+
+:root {
+  --neon-blue: #00f3ff;
+  --neon-purple: #bc13fe;
+  --bg-dark: #0a0a0f;
+  --bg-light: #f0f4f8;
+  --panel-dark: rgba(20, 20, 30, 0.7);
+  --panel-light: rgba(255, 255, 255, 0.7);
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  background-color: var(--bg-light);
+  color: #1a1a1a;
+  overflow-x: hidden;
+}
+
+html.dark body {
+  background-color: var(--bg-dark);
+  color: #e0e0e0;
+  background-image: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(188, 19, 254, 0.05) 0%, transparent 40%);
+}
+
+.heading-orbitron {
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+  background: var(--panel-light);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+html.dark .glass-panel {
+  background: var(--panel-dark);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Glowing Inputs */
+.glow-input {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(0,0,0,0.1);
+  transition: all 0.3s;
+}
+
+html.dark .glow-input {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.glow-input:focus {
+  outline: none;
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+/* Futuristic Buttons */
+.btn-neon {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(45deg, #00f3ff, #0051ff);
+  color: white;
+  border: none;
+  text-transform: uppercase;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0, 243, 255, 0.4);
+  transition: all 0.3s;
+  z-index: 1;
+}
+
+.btn-neon::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(45deg, #bc13fe, #ff00c8);
+  z-index: -1;
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+
+.btn-neon:hover::before {
+  opacity: 1;
+}
+
+.btn-neon:hover {
+  box-shadow: 0 4px 20px rgba(188, 19, 254, 0.6);
+  transform: translateY(-2px);
+}
+
+/* Subject Tiles */
+.subject-tile {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.subject-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+html.dark .subject-tile:hover {
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+}
+
+/* Exam Timer */
+.exam-timer {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.exam-timer.danger {
+  color: #ff3366;
+  text-shadow: 0 0 10px rgba(255, 51, 102, 0.5);
+}
+
+/* Radio Buttons */
+.custom-radio {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.custom-radio:hover {
+  background: rgba(0, 243, 255, 0.05);
+  border-color: rgba(0, 243, 255, 0.3);
+}
+
+.custom-radio input[type="radio"] {
+  display: none;
+}
+
+.radio-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #aaa;
+  margin-right: 1rem;
+  position: relative;
+}
+
+.custom-radio input[type="radio"]:checked + .radio-mark {
+  border-color: var(--neon-blue);
+}
+
+.custom-radio input[type="radio"]:checked + .radio-mark::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  background: var(--neon-blue);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--neon-blue);
+}
+
+/* Graph container */
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}

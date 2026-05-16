@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex-grow flex flex-col items-center justify-center py-10">
+    <div class="text-center mb-12">
+        <h1 class="heading-orbitron text-4xl md:text-5xl font-bold mb-4 tracking-wider">SELECT_MODULE</h1>
+        <p class="text-lg opacity-80 max-w-2xl mx-auto">Choose your examination subject to proceed to the pre-flight instructions.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl">
+        {% for subject in subjects %}
+        <a href="{{ url_for('instructions', subject_id=subject.id) }}" class="subject-tile glass-panel p-8 text-center group">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-neonBlue to-neonPurple flex items-center justify-center shadow-[0_0_20px_rgba(0,243,255,0.4)] group-hover:shadow-[0_0_30px_rgba(188,19,254,0.6)] transition-all duration-300">
+                {% if subject.name == 'Physics' %}
+                    <i class="fas fa-atom text-white text-3xl"></i>
+                {% elif subject.name == 'Chemistry' %}
+                    <i class="fas fa-flask text-white text-3xl"></i>
+                {% elif subject.name == 'Math' %}
+                    <i class="fas fa-square-root-alt text-white text-3xl"></i>
+                {% elif subject.name == 'Biology' %}
+                    <i class="fas fa-dna text-white text-3xl"></i>
+                {% elif subject.name == 'Computer Science' %}
+                    <i class="fas fa-laptop-code text-white text-3xl"></i>
+                {% else %}
+                    <i class="fas fa-book text-white text-3xl"></i>
+                {% endif %}
+            </div>
+            <h3 class="heading-orbitron text-2xl font-bold mb-2">{{ subject.name }}</h3>
+            <p class="text-sm opacity-70">50 Questions • 90 Minutes</p>
+            
+            <div class="mt-6 inline-block text-neonBlue group-hover:text-neonPurple transition-colors font-bold tracking-widest text-sm uppercase">
+                Initialize <i class="fas fa-arrow-right ml-1"></i>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

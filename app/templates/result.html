@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto w-full">
+    
+    <div class="text-center mb-10">
+        <h1 class="heading-orbitron text-4xl font-bold mb-2">MISSION_REPORT</h1>
+        <h2 class="text-xl text-neonBlue uppercase tracking-widest">{{ attempt.subject.name }}</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Score Summary -->
+        <div class="glass-panel p-8 rounded-2xl flex flex-col justify-center items-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-neonBlue/10 to-transparent pointer-events-none"></div>
+            
+            <h3 class="text-sm font-bold uppercase tracking-widest opacity-70 mb-4">Final Score</h3>
+            
+            <div class="text-7xl font-bold heading-orbitron text-neonBlue drop-shadow-[0_0_15px_rgba(0,243,255,0.5)]">
+                {{ attempt.score|int }} <span class="text-3xl opacity-50">/ {{ attempt.total_questions }}</span>
+            </div>
+            
+            <div class="mt-8 space-y-4 w-full">
+                <div class="flex justify-between items-center border-b border-gray-500/30 pb-2">
+                    <span class="opacity-80">Total Time Used:</span>
+                    <span class="font-mono font-bold">{{ attempt.total_time_used // 60 }}m {{ attempt.total_time_used % 60 }}s</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-500/30 pb-2">
+                    <span class="opacity-80">Avg. Time per Q:</span>
+                    <span class="font-mono font-bold text-neonPurple">
+                        {% if attempt.total_questions > 0 %}
+                            {{ "%.1f"|format(attempt.total_time_used / attempt.total_questions) }}s
+                        {% else %}
+                            0s
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-500/30 pb-2">
+                    <span class="opacity-80">Date:</span>
+                    <span class="font-mono">{{ attempt.date_attempted.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Area -->
+        <div class="glass-panel p-8 rounded-2xl lg:col-span-2">
+            <h3 class="heading-orbitron text-xl font-bold mb-6">PERFORMANCE_ANALYTICS</h3>
+            <div class="chart-container">
+                <canvas id="resultsChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-10 text-center">
+        <a href="{{ url_for('dashboard') }}" class="btn-neon px-8 py-3 rounded-full inline-block">
+            <i class="fas fa-home mr-2"></i> RETURN_TO_NEXUS
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    
+    // Tailwind colors for matching
+    const colorRight = 'rgba(16, 185, 129, 0.8)'; // emerald-500
+    const colorFalse = 'rgba(239, 68, 68, 0.8)'; // red-500
+    const colorNotAttempted = 'rgba(107, 114, 128, 0.8)'; // gray-500
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Right Questions', 'False Questions', 'Not Attempted'],
+            datasets: [{
+                data: [{{ attempt.right_questions }}, {{ attempt.false_questions }}, {{ attempt.not_attempted }}],
+                backgroundColor: [colorRight, colorFalse, colorNotAttempted],
+                borderColor: ['#10b981', '#ef4444', '#6b7280'],
+                borderWidth: 2,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        color: document.documentElement.classList.contains('dark') ? '#fff' : '#000',
+                        font: {
+                            family: 'Orbitron',
+                            size: 14
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

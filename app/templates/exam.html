@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex-grow flex flex-col max-w-5xl mx-auto w-full relative">
+    
+    <!-- Top Bar with Timer -->
+    <div class="glass-panel sticky top-20 z-40 mb-8 p-4 rounded-xl flex justify-between items-center border border-neonBlue shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+        <div class="heading-orbitron font-bold text-xl uppercase tracking-widest text-neonBlue">
+            {{ subject.name }}
+        </div>
+        <div class="flex items-center space-x-4">
+            <span class="text-sm font-semibold opacity-80 uppercase tracking-widest">Time Remaining:</span>
+            <div id="exam-timer" class="exam-timer">90:00</div>
+        </div>
+    </div>
+
+    <!-- Main Exam Container -->
+    <div id="exam-container" class="glass-panel flex-grow p-8 rounded-2xl relative hidden">
+        
+        <!-- Loading State -->
+        <div id="loading-state" class="absolute inset-0 flex flex-col items-center justify-center bg-inherit z-10 rounded-2xl">
+            <i class="fas fa-circle-notch fa-spin text-5xl text-neonBlue mb-4"></i>
+            <p class="heading-orbitron tracking-widest">INITIALIZING_MODULE...</p>
+        </div>
+
+        <!-- Question View -->
+        <div id="question-view" class="h-full flex flex-col opacity-0 transition-opacity duration-500">
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-300 dark:border-gray-700">
+                <h3 class="heading-orbitron text-2xl font-bold">
+                    QUESTION <span id="q-number" class="text-neonPurple">1</span> <span class="text-sm opacity-50">/ 50</span>
+                </h3>
+            </div>
+            
+            <div class="text-xl mb-8 leading-relaxed font-medium" id="q-text">
+                <!-- Question Text Goes Here -->
+            </div>
+
+            <div class="space-y-4 flex-grow" id="options-container">
+                <!-- Options rendered via JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center pt-6 border-t border-gray-300 dark:border-gray-700">
+                <div class="text-sm opacity-70">
+                    Auto-submit active. Do not refresh.
+                </div>
+                <div class="flex space-x-4">
+                    <button id="btn-prev" class="btn-neon px-8 py-3 rounded-lg text-lg flex items-center hidden bg-gray-600 before:bg-gray-700">
+                        <i class="fas fa-chevron-left mr-2"></i> PREVIOUS
+                    </button>
+                    <button id="btn-next" class="btn-neon px-8 py-3 rounded-lg text-lg flex items-center">
+                        SAVE_AND_CONTINUE <i class="fas fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Data passing -->
+<script>
+    window.SUBJECT_ID = {{ subject.id }};
+    window.SUBMIT_URL = "{{ url_for('submit_exam', subject_id=subject.id) }}";
+    window.QUESTIONS_API = "{{ url_for('get_questions', subject_id=subject.id) }}";
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}
