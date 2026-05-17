@@ -49,12 +49,120 @@
             </div>
         </div>
 
+    </div>    <!-- Detailed Breakdown Card -->
+    <div class="glass-panel p-8 rounded-2xl mt-10">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-gray-300 dark:border-gray-700">
+            <div>
+                <h3 class="heading-orbitron text-2xl font-bold uppercase tracking-wider text-neonPurple">Detailed Mission Review</h3>
+                <p class="text-sm opacity-70">Review question details, correct answers, and your selections.</p>
+            </div>
+            
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
+                <button class="filter-pill px-4 py-1.5 rounded-full border border-neonBlue bg-neonBlue/20 text-neonBlue text-xs font-bold uppercase tracking-widest transition-all" data-filter="all">
+                    ALL (50)
+                </button>
+                <button class="filter-pill px-4 py-1.5 rounded-full border border-gray-500/30 opacity-70 text-xs font-bold uppercase tracking-widest transition-all hover:opacity-100" data-filter="correct">
+                    CORRECT ({{ attempt.right_questions }})
+                </button>
+                <button class="filter-pill px-4 py-1.5 rounded-full border border-gray-500/30 opacity-70 text-xs font-bold uppercase tracking-widest transition-all hover:opacity-100" data-filter="incorrect">
+                    INCORRECT ({{ attempt.false_questions }})
+                </button>
+                <button class="filter-pill px-4 py-1.5 rounded-full border border-gray-500/30 opacity-70 text-xs font-bold uppercase tracking-widest transition-all hover:opacity-100" data-filter="unattempted">
+                    UNATTEMPTED ({{ attempt.not_attempted }})
+                </button>
+            </div>
+        </div>
+
+        <!-- Question List -->
+        <div class="space-y-6 max-h-[600px] overflow-y-auto pr-2 scrollbar-thin" id="review-list">
+            {% for q in questions %}
+                {% set q_id_str = q.id|string %}
+                {% set student_ans = student_answers.get(q_id_str) %}
+                
+                {% if student_ans is none %}
+                    {% set status = 'unattempted' %}
+                {% elif student_ans == q.correct_option %}
+                    {% set status = 'correct' %}
+                {% else %}
+                    {% set status = 'incorrect' %}
+                {% endif %}
+                
+                <div class="review-question-card p-6 rounded-xl border transition-all duration-300 {% if status == 'correct' %}border-emerald-500/30 bg-emerald-500/5{% elif status == 'incorrect' %}border-red-500/30 bg-red-500/5{% else %}border-gray-500/20 bg-gray-500/5{% endif %}" data-status="{{ status }}">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="font-mono text-sm font-bold text-neonBlue">QUESTION {{ loop.index }}</span>
+                        
+                        {% if status == 'correct' %}
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 text-[10px] font-bold uppercase tracking-widest shadow-[0_0_8px_rgba(16,185,129,0.3)]">CORRECT</span>
+                        {% elif status == 'incorrect' %}
+                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 text-[10px] font-bold uppercase tracking-widest shadow-[0_0_8px_rgba(239,68,68,0.3)]">INCORRECT</span>
+                        {% else %}
+                            <span class="px-2 py-0.5 rounded bg-gray-500/20 text-gray-400 border border-gray-500/50 text-[10px] font-bold uppercase tracking-widest">NOT ATTEMPTED</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-lg font-medium leading-relaxed mb-4">{{ q.text }}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Option A -->
+                        <div class="p-3 rounded-lg border text-sm transition-all {% if q.correct_option == 'A' %}border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold shadow-[0_0_8px_rgba(16,185,129,0.2)]{% elif student_ans == 'A' and status == 'incorrect' %}border-red-500 bg-red-500/10 text-red-400 font-bold shadow-[0_0_8px_rgba(239,68,68,0.2)]{% else %}border-gray-300 dark:border-gray-700 opacity-80{% endif %}">
+                            <span class="font-bold mr-2">A.</span> {{ q.option_a }}
+                            {% if q.correct_option == 'A' %}
+                                <span class="ml-2 text-[10px] bg-emerald-500/20 px-1.5 py-0.5 rounded text-emerald-300 font-semibold uppercase">Correct</span>
+                            {% endif %}
+                            {% if student_ans == 'A' %}
+                                <span class="ml-2 text-[10px] {% if status == 'correct' %}bg-emerald-500/20 text-emerald-300{% else %}bg-red-500/20 text-red-300{% endif %} px-1.5 py-0.5 rounded font-semibold uppercase">Chosen</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Option B -->
+                        <div class="p-3 rounded-lg border text-sm transition-all {% if q.correct_option == 'B' %}border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold shadow-[0_0_8px_rgba(16,185,129,0.2)]{% elif student_ans == 'B' and status == 'incorrect' %}border-red-500 bg-red-500/10 text-red-400 font-bold shadow-[0_0_8px_rgba(239,68,68,0.2)]{% else %}border-gray-300 dark:border-gray-700 opacity-80{% endif %}">
+                            <span class="font-bold mr-2">B.</span> {{ q.option_b }}
+                            {% if q.correct_option == 'B' %}
+                                <span class="ml-2 text-[10px] bg-emerald-500/20 px-1.5 py-0.5 rounded text-emerald-300 font-semibold uppercase">Correct</span>
+                            {% endif %}
+                            {% if student_ans == 'B' %}
+                                <span class="ml-2 text-[10px] {% if status == 'correct' %}bg-emerald-500/20 text-emerald-300{% else %}bg-red-500/20 text-red-300{% endif %} px-1.5 py-0.5 rounded font-semibold uppercase">Chosen</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Option C -->
+                        <div class="p-3 rounded-lg border text-sm transition-all {% if q.correct_option == 'C' %}border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold shadow-[0_0_8px_rgba(16,185,129,0.2)]{% elif student_ans == 'C' and status == 'incorrect' %}border-red-500 bg-red-500/10 text-red-400 font-bold shadow-[0_0_8px_rgba(239,68,68,0.2)]{% else %}border-gray-300 dark:border-gray-700 opacity-80{% endif %}">
+                            <span class="font-bold mr-2">C.</span> {{ q.option_c }}
+                            {% if q.correct_option == 'C' %}
+                                <span class="ml-2 text-[10px] bg-emerald-500/20 px-1.5 py-0.5 rounded text-emerald-300 font-semibold uppercase">Correct</span>
+                            {% endif %}
+                            {% if student_ans == 'C' %}
+                                <span class="ml-2 text-[10px] {% if status == 'correct' %}bg-emerald-500/20 text-emerald-300{% else %}bg-red-500/20 text-red-300{% endif %} px-1.5 py-0.5 rounded font-semibold uppercase">Chosen</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Option D -->
+                        <div class="p-3 rounded-lg border text-sm transition-all {% if q.correct_option == 'D' %}border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold shadow-[0_0_8px_rgba(16,185,129,0.2)]{% elif student_ans == 'D' and status == 'incorrect' %}border-red-500 bg-red-500/10 text-red-400 font-bold shadow-[0_0_8px_rgba(239,68,68,0.2)]{% else %}border-gray-300 dark:border-gray-700 opacity-80{% endif %}">
+                            <span class="font-bold mr-2">D.</span> {{ q.option_d }}
+                            {% if q.correct_option == 'D' %}
+                                <span class="ml-2 text-[10px] bg-emerald-500/20 px-1.5 py-0.5 rounded text-emerald-300 font-semibold uppercase">Correct</span>
+                            {% endif %}
+                            {% if student_ans == 'D' %}
+                                <span class="ml-2 text-[10px] {% if status == 'correct' %}bg-emerald-500/20 text-emerald-300{% else %}bg-red-500/20 text-red-300{% endif %} px-1.5 py-0.5 rounded font-semibold uppercase">Chosen</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
     </div>
 
     <div class="mt-10 text-center">
-        <a href="{{ url_for('dashboard') }}" class="btn-neon px-8 py-3 rounded-full inline-block">
-            <i class="fas fa-home mr-2"></i> RETURN_TO_NEXUS
-        </a>
+        {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-neon px-8 py-3 rounded-full inline-block">
+                <i class="fas fa-shield-alt mr-2"></i> RETURN_TO_COMMAND_CENTER
+            </a>
+        {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn-neon px-8 py-3 rounded-full inline-block">
+                <i class="fas fa-home mr-2"></i> RETURN_TO_NEXUS
+            </a>
+        {% endif %}
     </div>
 
 </div>
@@ -98,6 +206,34 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }
+    });
+
+    // Client-side filtering logic for review cards
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const questionCards = document.querySelectorAll('.review-question-card');
+
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            // Reset active styles on all pills
+            filterPills.forEach(p => {
+                p.classList.remove('border-neonBlue', 'bg-neonBlue/20', 'text-neonBlue');
+                p.classList.add('border-gray-500/30', 'opacity-70');
+            });
+            
+            // Add active styles to clicked pill
+            pill.classList.add('border-neonBlue', 'bg-neonBlue/20', 'text-neonBlue');
+            pill.classList.remove('border-gray-500/30', 'opacity-70');
+
+            const filterValue = pill.dataset.filter;
+            
+            questionCards.forEach(card => {
+                if (filterValue === 'all' || card.dataset.status === filterValue) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
     });
 });
 </script>

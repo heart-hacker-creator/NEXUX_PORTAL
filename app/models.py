@@ -53,5 +53,6 @@ class ExamAttempt(db.Model):
     score = db.Column(db.Float, nullable=False, default=0.0)
     
     total_time_used = db.Column(db.Integer, nullable=False, default=0) # in seconds
+    answers_json = db.Column(db.Text, nullable=True) # stores JSON of selected answers: {"q_id": "A"}
     
     subject = db.relationship('Subject')

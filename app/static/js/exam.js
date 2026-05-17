@@ -1,8 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     const timerEl = document.getElementById('exam-timer');
     const examContainer = document.getElementById('exam-container');
+    const examLayoutContainer = document.getElementById('exam-layout-container');
     const loadingState = document.getElementById('loading-state');
     const questionView = document.getElementById('question-view');
+    const navGrid = document.getElementById('nav-grid');
     
     const qNumberEl = document.getElementById('q-number');
     const qTextEl = document.getElementById('q-text');
@@ -42,9 +44,69 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1000);
     }
 
+    // Build sidebar grid of question numbers
+    function buildSidebarGrid() {
+        if (!navGrid) return;
+        navGrid.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-grid-btn p-3 rounded-lg border font-mono text-center font-bold text-sm transition-all duration-300';
+            btn.textContent = idx + 1;
+            btn.dataset.index = idx;
+            
+            btn.addEventListener('click', () => {
+                saveCurrentAnswer();
+                currentQuestionIndex = idx;
+                renderQuestion();
+                updateSidebar();
+            });
+            
+            navGrid.appendChild(btn);
+        });
+        updateSidebar();
+    }
+
+    // Save the selected answer for the current question
+    function saveCurrentAnswer() {
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (currentQuestionIndex < questions.length) {
+            const q = questions[currentQuestionIndex];
+            if (selected) {
+                answers[q.id] = selected.value;
+            }
+        }
+    }
+
+    // Update styling for sidebar buttons based on active/attempted state
+    function updateSidebar() {
+        const buttons = document.querySelectorAll('.nav-grid-btn');
+        buttons.forEach((btn, idx) => {
+            const q = questions[idx];
+            const isAttempted = answers[q.id] !== undefined;
+            const isActive = idx === currentQuestionIndex;
+            
+            // Reset base styles
+            btn.className = 'nav-grid-btn p-3 rounded-lg border font-mono text-center font-bold text-sm transition-all duration-300';
+            
+            if (isActive) {
+                btn.classList.add('border-neonBlue', 'text-neonBlue', 'bg-neonBlue/20', 'shadow-[0_0_10px_rgba(0,243,255,0.4)]');
+            } else if (isAttempted) {
+                btn.classList.add('border-emerald-500', 'text-emerald-400', 'bg-emerald-500/20', 'shadow-[0_0_8px_rgba(16,185,129,0.3)]');
+            } else {
+                btn.classList.add('border-gray-300', 'dark:border-gray-700', 'hover:border-neonPurple', 'hover:text-neonPurple', 'bg-black/10');
+            }
+        });
+    }
+
     // Fetch Questions
     async function initExam() {
-        examContainer.classList.remove('hidden');
+        if (examLayoutContainer) {
+            examLayoutContainer.classList.remove('hidden');
+        } else {
+            examContainer.classList.remove('hidden');
+        }
+        
         try {
             const response = await fetch(window.QUESTIONS_API);
             questions = await response.json();
@@ -57,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             loadingState.classList.add('hidden');
             questionView.classList.remove('opacity-0');
             
+            buildSidebarGrid();
             startTimer();
             renderQuestion();
             
@@ -97,6 +160,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="text-lg flex-grow">${opt.text}</div>
             `;
             
+            // Instantly save choice and light up the sidebar block green
+            const radioInput = label.querySelector('input[type="radio"]');
+            radioInput.addEventListener('change', () => {
+                if (radioInput.checked) {
+                    answers[q.id] = radioInput.value;
+                    updateSidebar();
+                }
+            });
+            
             optionsContainer.appendChild(label);
         });
 
@@ -115,37 +187,29 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             btnPrev.classList.remove('hidden');
         }
+        
+        updateSidebar();
     }
 
     btnNext.addEventListener('click', () => {
-        // Save current answer
-        const selected = document.querySelector('input[name="option"]:checked');
-        const q = questions[currentQuestionIndex];
-        
-        if (selected) {
-            answers[q.id] = selected.value;
-        }
+        saveCurrentAnswer();
 
         if (currentQuestionIndex === questions.length - 1) {
             submitExam();
         } else {
             currentQuestionIndex++;
             renderQuestion();
+            updateSidebar();
         }
     });
 
     btnPrev.addEventListener('click', () => {
-        // Save current answer
-        const selected = document.querySelector('input[name="option"]:checked');
-        const q = questions[currentQuestionIndex];
-        
-        if (selected) {
-            answers[q.id] = selected.value;
-        }
+        saveCurrentAnswer();
 
         if (currentQuestionIndex > 0) {
             currentQuestionIndex--;
             renderQuestion();
+            updateSidebar();
         }
     });
 

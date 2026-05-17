@@ -161,7 +161,8 @@ def submit_exam(subject_id):
         false_questions=false,
         not_attempted=not_attempted,
         score=score,
-        total_time_used=time_used
+        total_time_used=time_used,
+        answers_json=json.dumps(answers)
     )
     db.session.add(attempt)
     db.session.commit()
@@ -175,7 +176,16 @@ def result(attempt_id):
     if attempt.user_id != current_user.id and current_user.role != 'admin':
         flash('Unauthorized access!', 'danger')
         return redirect(url_for('dashboard'))
-    return render_template('result.html', attempt=attempt)
+    
+    student_answers = {}
+    if attempt.answers_json:
+        try:
+            student_answers = json.loads(attempt.answers_json)
+        except Exception:
+            pass
+            
+    questions = Question.query.filter_by(subject_id=attempt.subject_id).all()
+    return render_template('result.html', attempt=attempt, questions=questions, student_answers=student_answers)
 
 @app.route('/admin_dashboard')
 @login_required
